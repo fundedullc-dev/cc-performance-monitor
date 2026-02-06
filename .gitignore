@@ -1,0 +1,52 @@
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+
+# Claude Code
+.claude/settings.local.json
+.claude/build-session/
+
+# MCP config
+.mcp.json
+
+# IDE and editor
+.vscode/*
+!.vscode/settings.json
+!.vscode/.gitkeep
+.idea/
+.history/
+*.swp
+*.swo
+*~
+
+# State directories (keep structure, ignore contents)
+state/*
+!state/.gitkeep
+
+# Working directories (keep structure, ignore contents)
+working/*
+!working/.gitkeep
+
+# Logs
+logs/*
+!logs/.gitkeep
+
+# Node modules
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Binaries and installers
+*.msi
+*.exe
+*.dmg
+
+# OS generated
+.DS_Store
+Thumbs.db
+Desktop.ini

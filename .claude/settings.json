@@ -1,0 +1,40 @@
+{
+  "enabledPlugins": {
+    "feature-dev@claude-code-plugins": true
+  },
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Bash(node:*)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(git:*)",
+      "Bash(gh:*)",
+      "Bash(type:*)",
+      "Bash(dir:*)",
+      "Bash(echo:*)",
+      "Bash(mkdir:*)",
+      "Bash(copy:*)",
+      "Bash(del:*)",
+      "Bash(findstr:*)",
+      "Bash(tree:*)",
+      "Bash(where:*)",
+      "Bash(powershell:*)",
+      "Bash(cmd:*)",
+      "WebFetch(domain:supabase.com)",
+      "WebFetch(domain:supabase.co)",
+      "WebFetch(domain:github.com)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.ssh/**)",
+      "Bash(*SECRET*=*)",
+      "Bash(*API_KEY*=*)",
+      "Bash(*TOKEN*=*)",
+      "Bash(*PASSWORD*=*)"
+    ]
+  }
+}
