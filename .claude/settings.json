@@ -1,7 +1,4 @@
 {
-  "enabledPlugins": {
-    "feature-dev@claude-code-plugins": true
-  },
   "permissions": {
     "allow": [
       "Read",
@@ -12,20 +9,18 @@
       "Bash(npx:*)",
       "Bash(git:*)",
       "Bash(gh:*)",
-      "Bash(type:*)",
-      "Bash(dir:*)",
-      "Bash(echo:*)",
       "Bash(mkdir:*)",
-      "Bash(copy:*)",
-      "Bash(del:*)",
-      "Bash(findstr:*)",
-      "Bash(tree:*)",
-      "Bash(where:*)",
+      "Bash(ls:*)",
+      "Bash(find:*)",
+      "Bash(head:*)",
+      "Bash(wc:*)",
       "Bash(powershell:*)",
-      "Bash(cmd:*)",
-      "WebFetch(domain:supabase.com)",
-      "WebFetch(domain:supabase.co)",
-      "WebFetch(domain:github.com)"
+      "Bash(cat:*)",
+      "Bash(cp:*)",
+      "Bash(curl:*)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:cdn.jsdelivr.net)",
+      "WebFetch(domain:unpkg.com)"
     ],
     "deny": [
       "Read(./.env)",

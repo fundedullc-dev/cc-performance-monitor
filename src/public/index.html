@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CC Performance Monitor</title>
+  <link rel="stylesheet" href="/vendor/uPlot.min.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <h1 class="header-title">CC Performance Monitor</h1>
+      <span class="connection-status" id="connection-status">Connecting...</span>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-sm" id="layout-toggle" title="Toggle sidebar mode">Layout</button>
+      <button class="btn btn-sm" id="theme-toggle" title="Toggle theme">Theme</button>
+    </div>
+  </header>
+
+  <main class="dashboard" id="dashboard">
+    <section class="panel" id="panel-system-health">
+      <div class="panel-header">
+        <h2 class="panel-title">System Health</h2>
+        <button class="panel-collapse-btn" aria-label="Collapse panel">&#x25B2;</button>
+      </div>
+      <div class="panel-body"></div>
+    </section>
+
+    <section class="panel" id="panel-claude-monitor">
+      <div class="panel-header">
+        <h2 class="panel-title">Claude / Node Processes</h2>
+        <button class="panel-collapse-btn" aria-label="Collapse panel">&#x25B2;</button>
+      </div>
+      <div class="panel-body"></div>
+    </section>
+
+    <section class="panel" id="panel-network-api">
+      <div class="panel-header">
+        <h2 class="panel-title">Network &amp; API</h2>
+        <button class="panel-collapse-btn" aria-label="Collapse panel">&#x25B2;</button>
+      </div>
+      <div class="panel-body"></div>
+    </section>
+
+    <section class="panel" id="panel-disk-io">
+      <div class="panel-header">
+        <h2 class="panel-title">Disk I/O</h2>
+        <button class="panel-collapse-btn" aria-label="Collapse panel">&#x25B2;</button>
+      </div>
+      <div class="panel-body"></div>
+    </section>
+
+    <section class="panel" id="panel-otel-telemetry">
+      <div class="panel-header">
+        <h2 class="panel-title">Telemetry</h2>
+        <button class="panel-collapse-btn" aria-label="Collapse panel">&#x25B2;</button>
+      </div>
+      <div class="panel-body"></div>
+    </section>
+
+    <section class="panel panel-wide" id="panel-token-cost">
+      <div class="panel-header">
+        <h2 class="panel-title">Token &amp; Cost Tracker</h2>
+        <button class="panel-collapse-btn" aria-label="Collapse panel">&#x25B2;</button>
+      </div>
+      <div class="panel-body"></div>
+    </section>
+
+    <section class="panel" id="panel-diagnostic-actions">
+      <div class="panel-header">
+        <h2 class="panel-title">Diagnostics &amp; Actions</h2>
+        <button class="panel-collapse-btn" aria-label="Collapse panel">&#x25B2;</button>
+      </div>
+      <div class="panel-body"></div>
+    </section>
+  </main>
+
+  <!-- Overlay for WebSocket disconnection -->
+  <div class="disconnect-overlay" id="disconnect-overlay" hidden>
+    <div class="disconnect-message">
+      <h2>Connection Lost</h2>
+      <p>Reconnecting<span id="reconnect-dots">...</span></p>
+    </div>
+  </div>
+
+  <script src="/vendor/uPlot.iife.min.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

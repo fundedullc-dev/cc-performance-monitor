@@ -3,14 +3,14 @@
 **Version:** 1.0  
 **Created:** February 6, 2026  
 **Target Platform:** Windows 11 Pro (Ryzen 9 9950X / 192GB DDR5 / RTX A2000)  
-**Primary User:** Chris — Fund EDU development workstation  
+**Primary User:** Chris â€” Fund EDU development workstation  
 **Execution Strategy:** Claude Code (Interactive + Subagents for UI components)
 
 ---
 
 ## 1. Problem Statement
 
-When Claude Code slows to a crawl after several hours of use, diagnosing whether the bottleneck is local (memory leak, disk I/O, Windows Defender, WSL2 resource theft) or remote (Anthropic API congestion, model switchover, rate limiting) currently requires running 10+ separate PowerShell commands, mentally correlating the results, and knowing what "normal" looks like for each metric. This process takes 5-10 minutes of manual CLI work every time performance degrades — time that could be spent actually working.
+When Claude Code slows to a crawl after several hours of use, diagnosing whether the bottleneck is local (memory leak, disk I/O, Windows Defender, WSL2 resource theft) or remote (Anthropic API congestion, model switchover, rate limiting) currently requires running 10+ separate PowerShell commands, mentally correlating the results, and knowing what "normal" looks like for each metric. This process takes 5-10 minutes of manual CLI work every time performance degrades â€” time that could be spent actually working.
 
 ### What Happens Today
 
@@ -35,7 +35,7 @@ When Claude Code slows to a crawl after several hours of use, diagnosing whether
 ## 2. Goals
 
 - **Instant diagnosis**: Identify whether slowdowns are local or remote within 5 seconds of looking at the dashboard
-- **Zero-overhead monitoring**: Dashboard must consume <1% CPU and <200MB RAM at all times — it must NOT contribute to the problem it's diagnosing
+- **Zero-overhead monitoring**: Dashboard must consume <1% CPU and <200MB RAM at all times â€” it must NOT contribute to the problem it's diagnosing
 - **Historical context**: Show trends over time so Chris can see when metrics started degrading, not just current snapshot
 - **Actionable remediation**: For each problem state, show the specific command or action to fix it
 - **Portable and self-contained**: Single application, no external database dependencies, no cloud services
@@ -45,36 +45,36 @@ When Claude Code slows to a crawl after several hours of use, diagnosing whether
 ## 3. Architecture Overview
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│                Dev Tower Diagnostic Dashboard                 │
-│                      (Web App)                                │
-├──────────┬──────────┬──────────┬──────────┬─────────────────┤
-│  System  │  Claude  │ Network/ │   Disk   │   Token/Cost    │
-│  Health  │  Code    │   API    │   I/O    │   Tracker       │
-│  Panel   │  Monitor │  Panel   │  Panel   │  (per-project)  │
-├──────────┴──────────┴──────────┴──────────┴─────────────────┤
-│   OTEL Telemetry Panel   │   Diagnostic Actions Panel       │
-├──────────────────────────┴──────────────────────────────────┤
-│              PowerShell Data Collector Service                │
-│            (Scheduled task, runs every 10-30 sec)            │
-├─────────────────────────────────────────────────────────────┤
-│   Claude Code JSONL Log Parser (per-project cost tracking)   │
-│   Reads: ~/.claude/projects/*/  →  Writes: project-costs.json│
-├─────────────────────────────────────────────────────────────┤
-│              Local JSON File Store                            │
-│   metrics/current.json  │  metrics/history.jsonl  (24hr)     │
-│   project-costs.json    │  project-tags.json                 │
-└─────────────────────────────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                Dev Tower Diagnostic Dashboard                 â”‚
+â”‚                      (Web App)                                â”‚
+â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤
+â”‚  System  â”‚  Claude  â”‚ Network/ â”‚   Disk   â”‚   Token/Cost    â”‚
+â”‚  Health  â”‚  Code    â”‚   API    â”‚   I/O    â”‚   Tracker       â”‚
+â”‚  Panel   â”‚  Monitor â”‚  Panel   â”‚  Panel   â”‚  (per-project)  â”‚
+â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤
+â”‚   OTEL Telemetry Panel   â”‚   Diagnostic Actions Panel       â”‚
+â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤
+â”‚              PowerShell Data Collector Service                â”‚
+â”‚            (Scheduled task, runs every 10-30 sec)            â”‚
+â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤
+â”‚   Claude Code JSONL Log Parser (per-project cost tracking)   â”‚
+â”‚   Reads: ~/.claude/projects/*/  â†’  Writes: project-costs.jsonâ”‚
+â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤
+â”‚              Local JSON File Store                            â”‚
+â”‚   metrics/current.json  â”‚  metrics/history.jsonl  (24hr)     â”‚
+â”‚   project-costs.json    â”‚  project-tags.json                 â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ### Two-Process Architecture (Critical Design Decision)
 
 **Why not a single process?** A web dashboard running PowerShell from Node.js would require constant child process spawning, which is heavyweight on Windows. Instead:
 
-1. **Data Collector** — A lightweight PowerShell script runs on a scheduled interval (configurable: 10s, 30s, 60s), writes JSON snapshots to a local file. Consumes ~50MB RAM briefly during collection, then exits. Can also run as a persistent background service.
-2. **Dashboard UI** — An Electron app (or local HTML+JS served by a tiny Express server) reads the JSON file and renders visualizations. Consumes ~100-150MB RAM steady state.
+1. **Data Collector** â€” A lightweight PowerShell script runs on a scheduled interval (configurable: 10s, 30s, 60s), writes JSON snapshots to a local file. Consumes ~50MB RAM briefly during collection, then exits. Can also run as a persistent background service.
+2. **Dashboard UI** â€” An Electron app (or local HTML+JS served by a tiny Express server) reads the JSON file and renders visualizations. Consumes ~100-150MB RAM steady state.
 
-**Alternative: Pure Web Dashboard** — If Electron overhead is a concern, the dashboard can be a single HTML file opened in a browser tab, reading from a local WebSocket server or polling a local JSON file. This approach uses an already-running browser process rather than spawning a new Electron instance.
+**Alternative: Pure Web Dashboard** â€” If Electron overhead is a concern, the dashboard can be a single HTML file opened in a browser tab, reading from a local WebSocket server or polling a local JSON file. This approach uses an already-running browser process rather than spawning a new Electron instance.
 
 ---
 
@@ -86,7 +86,7 @@ When Claude Code slows to a crawl after several hours of use, diagnosing whether
 |------|-------------|-------------------|
 | **ccusage** (npm) | Token usage, cost tracking from Claude Code logs | No system performance metrics, no API latency |
 | **Claude-Code-Usage-Monitor** (pip) | Real-time token burn rate, session limits | No Windows system monitoring, terminal-only |
-| **claude-code-otel** (Docker) | Full OpenTelemetry → Prometheus → Grafana stack | Heavyweight (4+ containers), overkill for solo dev |
+| **claude-code-otel** (Docker) | Full OpenTelemetry â†’ Prometheus â†’ Grafana stack | Heavyweight (4+ containers), overkill for solo dev |
 | **cc-metrics** (npm + RethinkDB) | OTLP receiver + web dashboard | Requires RethinkDB, focused on tokens not system |
 | **claude_telemetry** (pip) | OpenTelemetry wrapper for Claude CLI | Logging only, no dashboard, no system metrics |
 | **SigNoz / Datadog** | Enterprise Claude Code monitoring | Cloud services, team-focused, not local system |
@@ -96,7 +96,7 @@ When Claude Code slows to a crawl after several hours of use, diagnosing whether
 
 ### The Gap
 
-**No existing tool combines Windows system health monitoring with Claude Code process tracking and Anthropic API latency monitoring in a single lightweight dashboard.** The closest options (claude-code-otel / Grafana stack) require running 4+ Docker containers that themselves consume significant resources — exactly the opposite of what's needed when diagnosing performance problems.
+**No existing tool combines Windows system health monitoring with Claude Code process tracking and Anthropic API latency monitoring in a single lightweight dashboard.** The closest options (claude-code-otel / Grafana stack) require running 4+ Docker containers that themselves consume significant resources â€” exactly the opposite of what's needed when diagnosing performance problems.
 
 ### Tools to Leverage (Not Reinvent)
 
@@ -119,8 +119,8 @@ When Claude Code slows to a crawl after several hours of use, diagnosing whether
 node --version  # Verify >= 20
 
 # Initialize the project
-mkdir D:\repos\fund-edu\dev-tower-dashboard
-cd D:\repos\fund-edu\dev-tower-dashboard
+mkdir D:\repos\personal\utilities\cc-performance-monitor
+cd D:\repos\personal\utilities\cc-performance-monitor
 npm init -y
 
 # Core dependencies
@@ -136,7 +136,7 @@ npm install electron --save-dev
 
 **Also install ccusage for cross-validation during development:**
 ```powershell
-# Run without installing — use to verify your parser matches their output
+# Run without installing â€” use to verify your parser matches their output
 npx ccusage@latest daily --instances --json
 npx ccusage@latest session --json
 ```
@@ -192,8 +192,8 @@ Or add to `~/.claude/settings.json`:
 ### Windows Defender Exclusions (Do Before Development)
 
 ```powershell
-# Run as Administrator — exclude the project directory and Node
-Add-MpPreference -ExclusionPath "D:\repos\fund-edu\dev-tower-dashboard"
+# Run as Administrator â€” exclude the project directory and Node
+Add-MpPreference -ExclusionPath "D:\repos\personal\utilities\cc-performance-monitor"
 Add-MpPreference -ExclusionPath "$env:USERPROFILE\.claude"
 Add-MpPreference -ExclusionProcess "node.exe"
 Add-MpPreference -ExclusionProcess "claude.exe"
@@ -216,10 +216,10 @@ Add-MpPreference -ExclusionProcess "claude.exe"
 | RAM Available | Calculated | >57GB | 28-57GB | <28GB |
 | WSL2 Memory | `wsl -e free -b` | <20GB (within limit) | 15-20GB | >20GB (limit exceeded) |
 | Page File Usage | `Get-Counter '\Paging File(*)\% Usage'` | <25% | 25-75% | >75% |
-| CPU Temperature | WMI or HWiNFO shared memory | <75°C | 75-85°C | >85°C |
+| CPU Temperature | WMI or HWiNFO shared memory | <75Â°C | 75-85Â°C | >85Â°C |
 | System Uptime | `Get-CimInstance Win32_OperatingSystem` | Display only | >7 days (suggest restart) | >14 days |
 
-**Visualization:** Grid of colored tiles, each showing metric name, current value, and trend arrow (↑↓→).
+**Visualization:** Grid of colored tiles, each showing metric name, current value, and trend arrow (â†‘â†“â†’).
 
 ### Panel 2: Claude Code Process Monitor
 
@@ -230,7 +230,7 @@ Add-MpPreference -ExclusionProcess "claude.exe"
 | Metric | Source | Green | Yellow | Red |
 |--------|--------|-------|--------|-----|
 | Per-instance RAM | `Get-Process` filtered for node/claude/electron | <15GB | 15-25GB | >25GB |
-| Instance count | Process count | Display only | — | — |
+| Instance count | Process count | Display only | â€” | â€” |
 | Total Claude RAM | Sum of all instances | <60GB | 60-100GB | >100GB |
 | Longest running instance | Process start time | <3 hours | 3-6 hours | >6 hours |
 | Memory growth rate | Calculated from history | <500MB/hr | 500MB-2GB/hr | >2GB/hr |
@@ -260,7 +260,7 @@ Add-MpPreference -ExclusionProcess "claude.exe"
 | Anthropic Status | Scrape status.anthropic.com RSS/API | No incidents | Investigating | Identified/Active |
 | Network latency (general) | Ping 8.8.8.8 | <20ms | 20-100ms | >100ms |
 | DNS Resolution | Resolve api.anthropic.com | <50ms | 50-200ms | >200ms |
-| Tailscale Status | `tailscale status` (if installed) | Connected | — | Disconnected |
+| Tailscale Status | `tailscale status` (if installed) | Connected | â€” | Disconnected |
 
 **Visualization:**
 - API latency chart (line graph, last 2 hours)
@@ -271,11 +271,11 @@ Add-MpPreference -ExclusionProcess "claude.exe"
 **Key diagnostic logic:**
 ```
 IF api_latency > 1000ms AND network_latency < 50ms:
-    → "Anthropic API is slow. This is server-side, not your machine."
+    â†’ "Anthropic API is slow. This is server-side, not your machine."
 IF api_latency > 1000ms AND network_latency > 100ms:
-    → "Your network connection is slow. Check WiFi/Ethernet."
+    â†’ "Your network connection is slow. Check WiFi/Ethernet."
 IF api_latency < 300ms AND claude_code_slow:
-    → "API is responsive. Check local resources (memory, disk)."
+    â†’ "API is responsive. Check local resources (memory, disk)."
 ```
 
 ### Panel 4: Disk & I/O Performance
@@ -291,7 +291,7 @@ IF api_latency < 300ms AND claude_code_slow:
 | Disk read latency | `Get-Counter '\PhysicalDisk\Avg. Disk sec/Read'` | <5ms | 5-20ms | >20ms |
 | Disk write latency | `Get-Counter '\PhysicalDisk\Avg. Disk sec/Write'` | <5ms | 5-20ms | >20ms |
 | Disk queue depth | `Get-Counter '\PhysicalDisk\Current Disk Queue Length'` | <2 | 2-5 | >5 |
-| Top disk consumers | Resource Monitor equivalent | Display top 5 | — | — |
+| Top disk consumers | Resource Monitor equivalent | Display top 5 | â€” | â€” |
 | Docker disk usage | `docker system df` (if Docker running) | <50GB | 50-80GB | >80GB |
 
 **Visualization:**
@@ -311,15 +311,15 @@ IF api_latency < 300ms AND claude_code_slow:
 | Tokens consumed (current session) | OTEL metrics or `.jsonl` logs | Progress bar to limit |
 | Token burn rate | Calculated | Tokens/minute |
 | Estimated time to limit | Calculated from burn rate | Minutes remaining |
-| Cost (today) | Calculated from tokens × model pricing | Dollar amount |
+| Cost (today) | Calculated from tokens Ã— model pricing | Dollar amount |
 | Model in use | OTEL attributes or log parsing | Model name (Opus 4.6, Sonnet 4.5, etc.) |
 | API errors (last hour) | OTEL events | Count with types |
 | Cache hit rate | OTEL metrics | Percentage |
 
 **Data sources (in priority order):**
-1. **OTLP receiver** — If `CLAUDE_CODE_ENABLE_TELEMETRY=1` is set, the dashboard runs a lightweight OTLP HTTP receiver on port 4318 to receive metrics directly from Claude Code
-2. **Log file parsing** — Falls back to reading `~/.config/claude/logs/*.jsonl` files (ccusage approach)
-3. **Process inference** — Bare minimum: detect running Claude Code processes and estimate from memory/CPU usage
+1. **OTLP receiver** â€” If `CLAUDE_CODE_ENABLE_TELEMETRY=1` is set, the dashboard runs a lightweight OTLP HTTP receiver on port 4318 to receive metrics directly from Claude Code
+2. **Log file parsing** â€” Falls back to reading `~/.config/claude/logs/*.jsonl` files (ccusage approach)
+3. **Process inference** â€” Bare minimum: detect running Claude Code processes and estimate from memory/CPU usage
 
 ### Panel 6: Token & Cost Tracker (Per-Project Attribution)
 
@@ -331,14 +331,14 @@ IF api_latency < 300ms AND claude_code_slow:
 
 ```
 ~/.claude/projects/
-├── D-repos-fund-edu-lead-scoring/         ← Project path encoded in folder name
-│   ├── abc123.jsonl                        ← Session 1
-│   ├── def456.jsonl                        ← Session 2
-│   └── ...
-├── D-repos-fund-edu-enrichment-pipeline/
-│   └── ...
-└── D-repos-personal-safety-saas/
-    └── ...
+â”œâ”€â”€ D-repos-fund-edu-lead-scoring/         â† Project path encoded in folder name
+â”‚   â”œâ”€â”€ abc123.jsonl                        â† Session 1
+â”‚   â”œâ”€â”€ def456.jsonl                        â† Session 2
+â”‚   â””â”€â”€ ...
+â”œâ”€â”€ D-repos-fund-edu-enrichment-pipeline/
+â”‚   â””â”€â”€ ...
+â””â”€â”€ D-repos-personal-safety-saas/
+    â””â”€â”€ ...
 ```
 
 Each JSONL line contains:
@@ -369,7 +369,7 @@ Each JSONL line contains:
 | Daily/weekly/monthly cost | Per-project, time-series | Trend lines showing cost trajectory per project |
 | Cost per model | Per-project, per-model | Breakdown by Opus/Sonnet/Haiku usage |
 | Session count | Per-project | How many Claude Code sessions this project has consumed |
-| Avg tokens per session | Per-project | Efficiency metric — are sessions getting larger or smaller? |
+| Avg tokens per session | Per-project | Efficiency metric â€” are sessions getting larger or smaller? |
 | Token burn rate | Per-project, real-time | Current session consumption speed |
 
 **Development vs. Operation classification:**
@@ -377,7 +377,7 @@ Each JSONL line contains:
 This is the novel part. The dashboard maintains a simple tagging system:
 
 ```json
-// %APPDATA%/dev-tower-dashboard/project-tags.json
+// %APPDATA%/cc-performance-monitor/project-tags.json
 {
   "D-repos-fund-edu-lead-scoring": {
     "display_name": "Lead Scoring",
@@ -405,30 +405,30 @@ When Chris changes a project's phase from "development" to "operation," all subs
 
 **Visualization:**
 
-1. **Project cost table** — Sortable table showing all projects with columns: Project Name, Category, Phase, Dev Tokens, Dev Cost, Ops Tokens, Ops Cost, Total Cost, Last Active
-2. **Cost over time chart** — Stacked area chart showing daily cost by project (last 30/60/90 days)
-3. **Development vs. Operation donut chart** — Split of total spend between building and running
-4. **Project deep-dive** (click to expand) — Per-project detail showing:
+1. **Project cost table** â€” Sortable table showing all projects with columns: Project Name, Category, Phase, Dev Tokens, Dev Cost, Ops Tokens, Ops Cost, Total Cost, Last Active
+2. **Cost over time chart** â€” Stacked area chart showing daily cost by project (last 30/60/90 days)
+3. **Development vs. Operation donut chart** â€” Split of total spend between building and running
+4. **Project deep-dive** (click to expand) â€” Per-project detail showing:
    - Daily token consumption bar chart
    - Model usage breakdown (pie chart)
    - Session list with timestamps, duration, and cost
    - Phase timeline (when it was "development" vs "operation")
-5. **Category rollup** — Group projects by category (fund-edu, personal, safety-saas) for total category cost
-6. **Running total ticker** — Always-visible counter showing today's total cost across all projects
+5. **Category rollup** â€” Group projects by category (fund-edu, personal, safety-saas) for total category cost
+6. **Running total ticker** â€” Always-visible counter showing today's total cost across all projects
 
 **Dashboard actions:**
-- "Set Phase" dropdown per project (Development → Operation → Maintenance)
+- "Set Phase" dropdown per project (Development â†’ Operation â†’ Maintenance)
 - "Add Project Tag" for new projects that appear in logs
-- "Export Cost Report" — CSV/JSON of all project costs for a date range
-- "Compare Projects" — Side-by-side cost comparison of selected projects
+- "Export Cost Report" â€” CSV/JSON of all project costs for a date range
+- "Compare Projects" â€” Side-by-side cost comparison of selected projects
 
 ### Panel 7: Diagnostic Actions & Remediation
 
 **Purpose:** One-click (or one-copy) fixes for common issues.
 
 **Always visible:**
-- "Copy All Diagnostics" button — generates a full diagnostic report as text for sharing/pasting
-- "Refresh Now" button — force immediate data collection
+- "Copy All Diagnostics" button â€” generates a full diagnostic report as text for sharing/pasting
+- "Refresh Now" button â€” force immediate data collection
 
 **Contextual actions (shown when relevant thresholds are hit):**
 
@@ -441,7 +441,7 @@ When Chris changes a project's phase from "development" to "operation," all subs
 | Disk latency >20ms | "Check Defender exclusions" | `Get-MpPreference | Select ExclusionPath` |
 | Docker disk >80GB | "Prune Docker" | `docker system prune -a` |
 | System uptime >7 days | "Consider restarting" | Informational only |
-| CPU temp >85°C | "Check cooling" | Informational + link to HWiNFO |
+| CPU temp >85Â°C | "Check cooling" | Informational + link to HWiNFO |
 | Page file >75% | "Memory pressure high" | Top memory consumers + kill suggestions |
 
 ---
@@ -454,18 +454,18 @@ When Chris changes a project's phase from "development" to "operation," all subs
 
 **Acceptance Criteria:**
 - [ ] Script collects: CPU%, RAM (total/used/free), per-process memory for node/claude/electron processes, disk space (C: and D:), disk latency, WSL2 memory usage, API latency to api.anthropic.com, network latency to 8.8.8.8, Docker container status
-- [ ] Output is a single JSON file at `%APPDATA%\dev-tower-dashboard\metrics\current.json`
-- [ ] Historical snapshots appended to `%APPDATA%\dev-tower-dashboard\metrics\history.jsonl` (one JSON object per line)
+- [ ] Output is a single JSON file at `%APPDATA%\cc-performance-monitor\metrics\current.json`
+- [ ] Historical snapshots appended to `%APPDATA%\cc-performance-monitor\metrics\history.jsonl` (one JSON object per line)
 - [ ] History file auto-rotates at 50MB (deletes oldest entries)
 - [ ] Script completes in <5 seconds on the Dev Tower
-- [ ] Script handles errors gracefully (if Docker not running, WSL not running, etc. — returns null for those metrics, doesn't crash)
-- [ ] Verify: `powershell -File collector.ps1; Get-Content "$env:APPDATA\dev-tower-dashboard\metrics\current.json" | ConvertFrom-Json`
+- [ ] Script handles errors gracefully (if Docker not running, WSL not running, etc. â€” returns null for those metrics, doesn't crash)
+- [ ] Verify: `powershell -File collector.ps1; Get-Content "$env:APPDATA\cc-performance-monitor\metrics\current.json" | ConvertFrom-Json`
 
 **Technical Notes:**
 - Use `Get-Counter` with `-SampleInterval 1 -MaxSamples 1` for quick samples
 - Use `Test-Connection` with `-Count 1 -TimeoutSeconds 3` for ping
 - Use `[System.Net.HttpWebRequest]` for API latency (more accurate than Invoke-WebRequest)
-- Wrap each metric collection in try/catch — partial data is better than no data
+- Wrap each metric collection in try/catch â€” partial data is better than no data
 
 ### US-002: OTLP Receiver for Claude Code Telemetry
 
@@ -493,7 +493,7 @@ When Chris changes a project's phase from "development" to "operation," all subs
 - [ ] File watcher detects new log entries without polling (use fs.watch or chokidar)
 - [ ] Verify: `node log-parser.js --test` outputs parsed summary of current day's sessions
 
-### US-004: Dashboard Web UI — Layout and Navigation
+### US-004: Dashboard Web UI â€” Layout and Navigation
 
 **Description:** Create the main dashboard interface with panel layout, auto-refresh, and responsive design.
 
@@ -503,7 +503,7 @@ When Chris changes a project's phase from "development" to "operation," all subs
 - [ ] Auto-refreshes every 10 seconds via WebSocket connection to server
 - [ ] Dark theme by default (easier on eyes during long dev sessions, matches terminal aesthetic)
 - [ ] Panels collapse/expand on click for detail views
-- [ ] Total page weight <500KB (no heavy frameworks — use vanilla JS or Preact, not full React)
+- [ ] Total page weight <500KB (no heavy frameworks â€” use vanilla JS or Preact, not full React)
 - [ ] "Always on top" option when opened as a separate window
 - [ ] Responsive to window size: can run as a small sidebar (~400px wide) or full-screen
 - [ ] Verify: Open `http://localhost:3847`, all 7 panels render with mock data
@@ -525,7 +525,7 @@ When Chris changes a project's phase from "development" to "operation," all subs
 **Description:** Display per-instance Claude Code memory usage with leak detection.
 
 **Acceptance Criteria:**
-- [ ] Lists all running processes matching: node, claude, electron (with smart grouping — each Claude Code instance may spawn multiple node.exe processes)
+- [ ] Lists all running processes matching: node, claude, electron (with smart grouping â€” each Claude Code instance may spawn multiple node.exe processes)
 - [ ] Per-instance display: PID, RAM usage (GB), time running, memory growth rate
 - [ ] Horizontal bar chart colored by health status
 - [ ] Memory growth rate calculated from 10-minute rolling window
@@ -569,7 +569,7 @@ When Chris changes a project's phase from "development" to "operation," all subs
 - [ ] Cost tracker (today's estimated spend)
 - [ ] API error count and types (last hour)
 - [ ] Cache hit rate percentage
-- [ ] Falls back gracefully: OTEL → log parsing → process inference
+- [ ] Falls back gracefully: OTEL â†’ log parsing â†’ process inference
 - [ ] Verify: With OTEL enabled, real metrics appear; without OTEL, log parsing provides data
 
 ### US-010: Diagnostic Actions Panel
@@ -592,12 +592,12 @@ When Chris changes a project's phase from "development" to "operation," all subs
 **Acceptance Criteria:**
 - [ ] Scans `%USERPROFILE%\.claude\projects\` directory for all project folders
 - [ ] Parses each `*.jsonl` file within project folders, extracting: sessionId, timestamp, input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens, costUSD, model name
-- [ ] Aggregates tokens and cost per project (folder name → project key)
+- [ ] Aggregates tokens and cost per project (folder name â†’ project key)
 - [ ] Aggregates per day, per week, per month per project
 - [ ] Calculates per-model breakdown within each project (Opus vs Sonnet vs Haiku)
-- [ ] Handles large log directories efficiently (>1000 JSONL files) — uses streaming parse, not load-all-into-memory
+- [ ] Handles large log directories efficiently (>1000 JSONL files) â€” uses streaming parse, not load-all-into-memory
 - [ ] Deduplicates entries by message UUID to prevent double-counting
-- [ ] Outputs structured data to `%APPDATA%\dev-tower-dashboard\metrics\project-costs.json`
+- [ ] Outputs structured data to `%APPDATA%\cc-performance-monitor\metrics\project-costs.json`
 - [ ] Incremental parsing: tracks last-parsed position per file, only processes new entries on subsequent runs
 - [ ] Verify: `node project-cost-parser.js --test` outputs JSON matching `npx ccusage daily --instances --json` for same time period
 
@@ -606,7 +606,7 @@ When Chris changes a project's phase from "development" to "operation," all subs
 **Description:** Allow Chris to tag projects with display names, categories, and lifecycle phases (development/operation/maintenance) to distinguish "cost to build" from "cost to run."
 
 **Acceptance Criteria:**
-- [ ] Reads/writes `%APPDATA%\dev-tower-dashboard\project-tags.json`
+- [ ] Reads/writes `%APPDATA%\cc-performance-monitor\project-tags.json`
 - [ ] Auto-discovers new projects from log directory and adds them with default values (display_name derived from folder name, phase: "development")
 - [ ] API endpoint `POST /api/projects/:id/phase` to update a project's phase
 - [ ] Phase change records timestamp and adds entry to `phase_history` array
@@ -620,14 +620,14 @@ When Chris changes a project's phase from "development" to "operation," all subs
 **Description:** Render the per-project token and cost data with development vs. operation attribution.
 
 **Acceptance Criteria:**
-- [ ] **Project cost table**: Sortable columns — Project Name, Category, Phase (colored badge), Dev Tokens, Dev Cost ($), Ops Tokens, Ops Cost ($), Total Cost ($), Last Active
+- [ ] **Project cost table**: Sortable columns â€” Project Name, Category, Phase (colored badge), Dev Tokens, Dev Cost ($), Ops Tokens, Ops Cost ($), Total Cost ($), Last Active
 - [ ] **Cost over time chart**: Stacked area chart showing daily cost by project (configurable: 30/60/90 day window)
 - [ ] **Dev vs Ops donut chart**: Total spend split between development and operation phases
 - [ ] **Project deep-dive**: Click any project row to expand and show:
   - Daily token consumption bar chart (last 30 days)
   - Model usage breakdown (Opus/Sonnet/Haiku pie chart)
   - Session list: timestamp, duration estimate, token count, cost, model
-  - Phase timeline visual (horizontal bar showing dev→ops→maintenance transitions)
+  - Phase timeline visual (horizontal bar showing devâ†’opsâ†’maintenance transitions)
 - [ ] **Category rollup row**: Grouped totals for each category (fund-edu, personal, etc.)
 - [ ] **Running total ticker**: Always-visible "Today: $X.XX" counter at top of panel
 - [ ] **Phase toggle**: Dropdown on each project row to change phase (triggers US-014 API)
@@ -643,7 +643,7 @@ When Chris changes a project's phase from "development" to "operation," all subs
 - [ ] Date range picker: custom start/end dates, or preset (this week, this month, last 30 days, all time)
 - [ ] Format options: CSV and JSON
 - [ ] CSV columns: Date, Project, Category, Phase, Model, Input Tokens, Output Tokens, Cache Read Tokens, Cache Create Tokens, Total Tokens, Estimated Cost USD
-- [ ] JSON format: Nested structure with project → dates → models → token breakdown
+- [ ] JSON format: Nested structure with project â†’ dates â†’ models â†’ token breakdown
 - [ ] File saved to `D:\backups\dashboard-reports\cost-report-{date}.{csv|json}`
 - [ ] Also copies to clipboard if file size <1MB
 - [ ] Verify: Export CSV, open in Excel, totals match dashboard display
@@ -658,15 +658,15 @@ When Chris changes a project's phase from "development" to "operation," all subs
 - [ ] `npm run collector` runs the PowerShell collector on a loop (configurable interval)
 - [ ] `npm run install-service` creates a Windows Scheduled Task to run the collector every 30 seconds
 - [ ] `npm run uninstall-service` removes the scheduled task
-- [ ] System tray icon option (stretch goal) — minimize to tray, show status color
-- [ ] Verify: `npm start` → dashboard opens → data populates within 30 seconds
+- [ ] System tray icon option (stretch goal) â€” minimize to tray, show status color
+- [ ] Verify: `npm start` â†’ dashboard opens â†’ data populates within 30 seconds
 
 ### US-012: Configuration File
 
 **Description:** User-configurable thresholds, refresh intervals, and feature toggles.
 
 **Acceptance Criteria:**
-- [ ] Config file at `%APPDATA%\dev-tower-dashboard\config.json`
+- [ ] Config file at `%APPDATA%\cc-performance-monitor\config.json`
 - [ ] Configurable: refresh interval (10/30/60s), all threshold values, OTEL port, dashboard port, dark/light theme, panels to show/hide
 - [ ] Default config generated on first run with sane defaults from this PRD
 - [ ] Config changes applied without restart (file watcher)
@@ -676,14 +676,14 @@ When Chris changes a project's phase from "development" to "operation," all subs
 
 ## 8. Non-Goals (Explicit Exclusions)
 
-- **No remote monitoring** — This dashboard monitors the local Dev Tower only. Cross-machine monitoring is a future feature.
-- **No authentication** — It runs on localhost, accessed only from the local machine.
-- **No database** — All data stored as JSON files. No PostgreSQL, SQLite, or any DB dependency.
-- **No Docker dependency** — The dashboard itself does not run in Docker. It monitors Docker containers if they're running, but does not require Docker.
-- **No GPU monitoring** — The RTX A2000 is for display output, not compute. GPU metrics are out of scope.
-- **No automated remediation** — The dashboard suggests and provides commands, but does not auto-kill processes or restart services. Chris makes those decisions.
-- **No mobile/remote access** — Not exposed outside localhost. Use Tailscale + RDP to view it remotely.
-- **No email/Slack/notification alerts** — Visual dashboard only. Alerting is a future feature.
+- **No remote monitoring** â€” This dashboard monitors the local Dev Tower only. Cross-machine monitoring is a future feature.
+- **No authentication** â€” It runs on localhost, accessed only from the local machine.
+- **No database** â€” All data stored as JSON files. No PostgreSQL, SQLite, or any DB dependency.
+- **No Docker dependency** â€” The dashboard itself does not run in Docker. It monitors Docker containers if they're running, but does not require Docker.
+- **No GPU monitoring** â€” The RTX A2000 is for display output, not compute. GPU metrics are out of scope.
+- **No automated remediation** â€” The dashboard suggests and provides commands, but does not auto-kill processes or restart services. Chris makes those decisions.
+- **No mobile/remote access** â€” Not exposed outside localhost. Use Tailscale + RDP to view it remotely.
+- **No email/Slack/notification alerts** â€” Visual dashboard only. Alerting is a future feature.
 
 ---
 
@@ -693,45 +693,45 @@ When Chris changes a project's phase from "development" to "operation," all subs
 |-----------|--------|
 | **OS** | Windows 11 Pro |
 | **CPU** | AMD Ryzen 9 9950X (16 cores / 32 threads) |
-| **RAM** | 192GB DDR5-5600 (4×48GB) |
-| **Storage** | 2× Samsung 990 Pro 2TB NVMe (C: OS, D: Data) |
+| **RAM** | 192GB DDR5-5600 (4Ã—48GB) |
+| **Storage** | 2Ã— Samsung 990 Pro 2TB NVMe (C: OS, D: Data) |
 | **GPU** | NVIDIA RTX A2000 12GB (display only) |
-| **Monitors** | 4× Dell SE3223Q 32" 4K |
+| **Monitors** | 4Ã— Dell SE3223Q 32" 4K |
 | **Network** | Gigabit Ethernet via TP-Link BE9700 |
 | **Node.js** | v20+ (already installed) |
 | **Docker** | Docker Desktop (WSL2 backend, limited to 20GB/4 cores) |
 | **Claude Code** | Latest CLI version |
-| **Project location** | `D:\repos\fund-edu\dev-tower-dashboard` |
-| **Data location** | `%APPDATA%\dev-tower-dashboard\` |
+| **Project location** | `D:\repos\personal\utilities\cc-performance-monitor` |
+| **Data location** | `%APPDATA%\cc-performance-monitor\` |
 
 ---
 
 ## 10. Dependencies & Implementation Order
 
 ```
-US-012 (Config)          ← No dependencies — do first
-    ↓
-US-001 (PS Collector)    ← Depends on config for thresholds
-    ↓
-US-002 (OTLP Receiver)   ← Independent of collector
-US-003 (Log Parser)      ← Independent of collector
-US-013 (Project Parser)  ← Independent of collector, reads Claude Code logs
-    ↓
-US-014 (Project Tagging) ← Depends on US-013 for project discovery
-    ↓
-US-004 (UI Layout)       ← Depends on data format from US-001
-    ↓
-US-005 (System Panel)    ← Depends on US-001, US-004
-US-006 (Claude Panel)    ← Depends on US-001, US-004
-US-007 (Network Panel)   ← Depends on US-001, US-004
-US-008 (Disk Panel)      ← Depends on US-001, US-004
-US-009 (Telemetry Panel) ← Depends on US-002 or US-003, US-004
-US-015 (Cost Panel)      ← Depends on US-013, US-014, US-004
-    ↓
-US-010 (Actions Panel)   ← Depends on US-005 through US-009
-US-016 (Cost Export)     ← Depends on US-015
-    ↓
-US-011 (Startup/Service) ← Depends on all above
+US-012 (Config)          â† No dependencies â€” do first
+    â†“
+US-001 (PS Collector)    â† Depends on config for thresholds
+    â†“
+US-002 (OTLP Receiver)   â† Independent of collector
+US-003 (Log Parser)      â† Independent of collector
+US-013 (Project Parser)  â† Independent of collector, reads Claude Code logs
+    â†“
+US-014 (Project Tagging) â† Depends on US-013 for project discovery
+    â†“
+US-004 (UI Layout)       â† Depends on data format from US-001
+    â†“
+US-005 (System Panel)    â† Depends on US-001, US-004
+US-006 (Claude Panel)    â† Depends on US-001, US-004
+US-007 (Network Panel)   â† Depends on US-001, US-004
+US-008 (Disk Panel)      â† Depends on US-001, US-004
+US-009 (Telemetry Panel) â† Depends on US-002 or US-003, US-004
+US-015 (Cost Panel)      â† Depends on US-013, US-014, US-004
+    â†“
+US-010 (Actions Panel)   â† Depends on US-005 through US-009
+US-016 (Cost Export)     â† Depends on US-015
+    â†“
+US-011 (Startup/Service) â† Depends on all above
 ```
 
 **Recommended implementation waves:**
@@ -751,20 +751,20 @@ US-011 (Startup/Service) ← Depends on all above
 
 **Recommended Mode:** Claude Code Interactive (with subagent delegation for UI components)
 
-**Rationale:** This project involves UI design decisions, PowerShell system integration that needs live testing, and cross-concern coordination (collector ↔ server ↔ UI) that benefits from human review at each wave. Pure autonomous execution risks building the wrong UI or missing Windows-specific quirks.
+**Rationale:** This project involves UI design decisions, PowerShell system integration that needs live testing, and cross-concern coordination (collector â†” server â†” UI) that benefits from human review at each wave. Pure autonomous execution risks building the wrong UI or missing Windows-specific quirks.
 
 **Execution Plan:**
-- **Wave 1 (US-012, US-001):** Interactive — needs live testing on the Dev Tower to verify PowerShell commands work
-- **Wave 2 (US-004-006):** Interactive with subagent for CSS/HTML generation — layout decisions need human review
-- **Wave 3 (US-007-008):** Interactive — API integration and disk monitoring need verification
+- **Wave 1 (US-012, US-001):** Interactive â€” needs live testing on the Dev Tower to verify PowerShell commands work
+- **Wave 2 (US-004-006):** Interactive with subagent for CSS/HTML generation â€” layout decisions need human review
+- **Wave 3 (US-007-008):** Interactive â€” API integration and disk monitoring need verification
 - **Wave 4 (US-002-003, US-009):** Could use subagent for OTLP protocol parsing (well-documented standard)
-- **Wave 5 (US-010-011):** Interactive — packaging and service installation need testing
+- **Wave 5 (US-010-011):** Interactive â€” packaging and service installation need testing
 
 **Human Checkpoints:**
 - After Wave 1: Verify collector runs and produces valid JSON on the actual Dev Tower
 - After Wave 2: Review dashboard layout and confirm it works in "sidebar mode" (400px wide)
 - After Wave 4: Verify OTEL data flows from Claude Code into the dashboard
-- After Wave 5: Full integration test — run for 4+ hours during normal workload
+- After Wave 5: Full integration test â€” run for 4+ hours during normal workload
 
 ---
 
@@ -806,14 +806,14 @@ The dashboard must stay within these limits to avoid contributing to the problem
 | US-004 | Open http://localhost:3847, all 7 panels render, WebSocket connects |
 | US-005 | Real system metrics display, colors match thresholds, sparklines render |
 | US-006 | Launch 3 Claude Code instances, all 3 appear with correct RAM |
-| US-007 | Disconnect network → dashboard shows red; reconnect → green |
-| US-008 | Drive data matches Get-Volume output; copy large file → latency spikes |
+| US-007 | Disconnect network â†’ dashboard shows red; reconnect â†’ green |
+| US-008 | Drive data matches Get-Volume output; copy large file â†’ latency spikes |
 | US-009 | OTEL token counts match Claude Code's /usage output |
-| US-010 | Simulate threshold breach → correct action card appears → copy command works |
-| US-011 | `npm start` → dashboard opens → data within 30s; scheduled task persists reboot |
-| US-012 | Change config value → dashboard reflects change within one refresh cycle |
+| US-010 | Simulate threshold breach â†’ correct action card appears â†’ copy command works |
+| US-011 | `npm start` â†’ dashboard opens â†’ data within 30s; scheduled task persists reboot |
+| US-012 | Change config value â†’ dashboard reflects change within one refresh cycle |
 | US-013 | Parser output matches `npx ccusage daily --instances --json` for same period |
-| US-014 | Change project phase via API → cost split correctly between dev/ops on next parse |
+| US-014 | Change project phase via API â†’ cost split correctly between dev/ops on next parse |
 | US-015 | All projects render in table; deep-dive shows charts; phase change persists reload |
 | US-016 | Export CSV, open in Excel, totals match dashboard; JSON validates against schema |
 
@@ -831,4 +831,4 @@ The dashboard must stay within these limits to avoid contributing to the problem
 
 ---
 
-*PRD version 1.0 — February 6, 2026 — For Dev Tower Diagnostic Dashboard*
+*PRD version 1.0 â€” February 6, 2026 â€” For Dev Tower Diagnostic Dashboard*

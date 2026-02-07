@@ -1,0 +1,21 @@
+{
+  "name": "cc-performance-monitor",
+  "version": "1.0.0",
+  "description": "Dev Tower Performance Diagnostic Dashboard",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "chokidar": "^5.0.0",
+    "express": "^5.2.1",
+    "open": "^11.0.0",
+    "uplot": "^1.6.32",
+    "ws": "^8.19.0"
+  }
+}
